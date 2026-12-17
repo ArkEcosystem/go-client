@@ -21,8 +21,8 @@ func (s *TransactionsService) List(ctx context.Context, query *TransactionsQuery
 }
 
 // Create a new transaction.
-func (s *TransactionsService) Create(ctx context.Context, body *CreateTransactionRequest) (*CreateTransaction, *http.Response, error) {
-	var responseStruct *CreateTransaction
+func (s *TransactionsService) Create(ctx context.Context, body *CreateTransactionRequest) (*GetCreateTransaction, *http.Response, error) {
+	var responseStruct *GetCreateTransaction
 	resp, err := s.client.SendRequest(ctx, "POST", "transactions", nil, body, &responseStruct, "transactions")
 
 	if err != nil {
