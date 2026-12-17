@@ -469,3 +469,11 @@ func TestTransactionsService_Fees(t *testing.T) {
 		},
 	})
 }
+
+func TestTimestamp_Time(t *testing.T) {
+	timestamp := Timestamp{Unix: 1530606660}
+
+	if got := timestamp.Time().Unix(); got != 1530606660 {
+		t.Errorf("got %v, want %v", got, 1530606660)
+	}
+}

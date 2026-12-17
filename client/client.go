@@ -119,13 +119,6 @@ func (c *Client) SendRequest(ctx context.Context, method string, urlStr string, 
 		default:
 		}
 
-		if e, ok := err.(*url.Error); ok {
-			if url, err := url.Parse(e.URL); err == nil {
-				e.URL = url.String()
-				return nil, e
-			}
-		}
-
 		return nil, err
 	}
 
