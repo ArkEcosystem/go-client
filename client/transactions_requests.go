@@ -8,5 +8,6 @@
 package client
 
 type CreateTransactionRequest struct {
-	Transactions []Transaction `json:"transactions,omitempty"`
+	// Signed transactions, sent to the node as they marshal to JSON, such as a *crypto.Transaction from go-crypto
+	Transactions []interface{} `json:"transactions,omitempty"`
 }

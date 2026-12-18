@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Changed
+
+- `CreateTransactionRequest.Transactions` takes signed transactions of any type, such as a go-crypto `*Transaction`, and sends them unchanged, so `Transactions.Create` can post transactions a node accepts. Code passing `[]Transaction` needs updating
+
+### Fixed
+
+- Passing a nil `*Pagination` sends no pagination parameters instead of panicking
+- Requests are sent with the given context, so cancelling it cancels a request in flight
+
+### Removed
+
+- The unused `FromTo` struct
+
 ## 1.1.0 - 2020-02-11
 
 ### Added
