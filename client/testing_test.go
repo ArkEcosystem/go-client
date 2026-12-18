@@ -8,7 +8,6 @@
 package client
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -77,29 +76,5 @@ func testResponseStruct(t *testing.T, method string, got interface{}, want inter
 		var gotType reflect.Type = reflect.TypeOf(got)
 		var wantType reflect.Type = reflect.TypeOf(want)
 		t.Errorf("[%+v][Response] got (%+v) %+v, want (%+v) %+v", method, gotType.String(), got, wantType.String(), want)
-	}
-}
-
-type values map[string]int
-
-type dummyJsonPayload struct {
-	Limit int `json:"limit,omitempty"`
-}
-
-func testJsonPayload(t *testing.T, r *http.Request, values values) {
-	want := make(map[string]int)
-	for k, v := range values {
-		want[k] = v
-	}
-
-	decoder := json.NewDecoder(r.Body)
-	var got dummyJsonPayload
-	_ = decoder.Decode(&got)
-
-	gotBuffer, _ := json.Marshal(got)
-	wantBuffer, _ := json.Marshal(want)
-
-	if !reflect.DeepEqual(gotBuffer, wantBuffer) {
-		t.Errorf("Request parameters: %v, want %v", string(gotBuffer), string(wantBuffer))
 	}
 }
