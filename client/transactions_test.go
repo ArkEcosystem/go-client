@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"testing"
@@ -138,22 +139,27 @@ func TestTransactionsService_Configuration(t *testing.T) {
 
 // Create a new transaction.
 func TestTransactionsService_Create(t *testing.T) {
-	t.Skip("test not ready")
 	client, mux, _, teardown := setupTest()
 	defer teardown()
 
+	var requestBody *CreateTransactionRequest
+
 	mux.HandleFunc("/transactions", func(writer http.ResponseWriter, request *http.Request) {
 		testMethod(t, request, "POST")
-		testJsonPayload(t, request, values{"limit": 1})
+		testGeneralError(t, "Transactions.Create request body", json.NewDecoder(request.Body).Decode(&requestBody))
 		fmt.Fprint(writer,
 			`{
 			  "data": {
 			    "accept": [
 			    	"dummy"
 			    ],
+			    "broadcast": [
+			    	"dummy"
+			    ],
 			    "excess": [],
 			    "invalid": []
-			  }
+			  },
+			  "errors": {}
 			}`)
 	})
 
@@ -162,6 +168,7 @@ func TestTransactionsService_Create(t *testing.T) {
 	}
 	responseStruct, response, err := client.Transactions.Create(context.Background(), body)
 	testGeneralError(t, "Transactions.Create", err)
+	testResponseStruct(t, "Transactions.Create request body", requestBody, body)
 	testResponseUrl(t, "Transactions.Create", response, "/api/transactions")
 	testResponseStruct(t, "Transactions.Create", responseStruct, &GetCreateTransaction{
 		Data: CreateTransaction{

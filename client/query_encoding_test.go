@@ -131,3 +131,21 @@ func TestQueryEncoding_WeiScaleStringFields(t *testing.T) {
 	testQueryParam(t, gotVal, "forged.fees.from", hugeBalance)
 	testQueryParam(t, gotVal, "votes", hugeBalance)
 }
+
+// Fields tagged omitempty never reach EncodeValues when empty, so call it directly.
+func TestQueryEncoding_EmptyCommaSeparatedIsOmitted(t *testing.T) {
+	got := url.Values{}
+
+	testGeneralError(t, "CommaSeparated.EncodeValues", CommaSeparated{}.EncodeValues("addresses", &got))
+	testQueryParamAbsent(t, got, "addresses")
+}
+
+func TestPagination_ApplyDefaultsIgnoresNil(t *testing.T) {
+	var pagination *Pagination
+
+	pagination.applyDefaults()
+
+	if pagination != nil {
+		t.Errorf("expected nil pagination to stay nil, got %v", pagination)
+	}
+}
