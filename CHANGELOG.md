@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Fixed
+
+- Passing a nil `*Pagination` sends no pagination parameters instead of panicking
+
 ## 1.1.0 - 2020-02-11
 
 ### Added

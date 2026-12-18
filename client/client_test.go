@@ -137,6 +137,22 @@ func TestClient_SendRequest_DefaultsPaginationToFirstPage(t *testing.T) {
 	testGeneralError(t, "Blocks.List", err)
 }
 
+func TestClient_SendRequest_AllowsNilPagination(t *testing.T) {
+	client, mux, _, teardown := setupTest()
+	defer teardown()
+
+	mux.HandleFunc("/blocks", func(writer http.ResponseWriter, request *http.Request) {
+		if got := request.URL.RawQuery; got != "" {
+			t.Errorf("query: got %q, want none", got)
+		}
+
+		fmt.Fprint(writer, "{}")
+	})
+
+	_, _, err := client.Blocks.List(context.Background(), nil)
+	testGeneralError(t, "Blocks.List", err)
+}
+
 // Every service method should return a nil result and the decoding error
 // when the API responds with invalid JSON.
 func TestServices_ReturnErrorForInvalidJson(t *testing.T) {

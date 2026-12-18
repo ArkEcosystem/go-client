@@ -97,7 +97,8 @@ func (c *Client) SendRequest(ctx context.Context, method string, urlStr string, 
 	if queryString != nil {
 		switch v := queryString.(type) {
 		case *Pagination:
-			if v.Page == 0 {
+			// A nil pagination sends no query parameters, so the API defaults apply
+			if v != nil && v.Page == 0 {
 				v.Page = 1
 			}
 		}
