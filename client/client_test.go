@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"reflect"
 	"testing"
+	"time"
 )
 
 func TestNewClient_UsesDefaultHttpClient(t *testing.T) {
@@ -91,6 +92,53 @@ func TestClient_SendRequest_ReturnsContextErrorWhenCancelled(t *testing.T) {
 
 	if _, err := client.SendRequest(ctx, "GET", "blocks", nil, nil, nil, "api"); err != context.Canceled {
 		t.Errorf("expected context.Canceled, got %v", err)
+	}
+}
+
+func TestClient_SendRequest_CancelsInFlightRequest(t *testing.T) {
+	client, mux, _, teardown := setupTest()
+	defer teardown()
+
+	started := make(chan struct{})
+	mux.HandleFunc("/blocks", func(writer http.ResponseWriter, request *http.Request) {
+		close(started)
+
+		// Without the context attached, the request is never cancelled, so stop waiting eventually
+		select {
+		case <-request.Context().Done():
+		case <-time.After(5 * time.Second):
+		}
+	})
+
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+		<-started
+		cancel()
+	}()
+
+	if _, err := client.SendRequest(ctx, "GET", "blocks", nil, nil, nil, "api"); err != context.Canceled {
+		t.Errorf("expected context.Canceled, got %v", err)
+	}
+}
+
+func TestClient_SendRequest_ReturnsErrorForNilContext(t *testing.T) {
+	client, mux, _, teardown := setupTest()
+	defer teardown()
+
+	mux.HandleFunc("/blocks", func(writer http.ResponseWriter, request *http.Request) {
+		fmt.Fprint(writer, "{}")
+	})
+
+	var model map[string]interface{}
+
+	//lint:ignore SA1012 checking that a nil context is rejected
+	response, err := client.SendRequest(nil, "GET", "blocks", nil, nil, &model, "api")
+	if err == nil {
+		t.Error("expected an error for a nil context")
+	}
+
+	if response != nil {
+		t.Errorf("expected no response, got %v", response)
 	}
 }
 

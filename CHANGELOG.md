@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Fixed
+
+- Requests are sent with the given context, so cancelling it cancels a request in flight
+
 ## 1.1.0 - 2020-02-11
 
 ### Added
