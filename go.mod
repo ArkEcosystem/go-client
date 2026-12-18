@@ -1,4 +1,4 @@
-module github.com/arkEcosystem/go-client
+module github.com/arkEcosystem/go-client/v3
 
 go 1.26.0
 
