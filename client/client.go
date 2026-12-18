@@ -88,7 +88,7 @@ func (c *Client) SendRequest(ctx context.Context, method string, urlStr string, 
 		}
 	}
 
-	req, err := http.NewRequest(method, u.String(), buf)
+	req, err := http.NewRequestWithContext(ctx, method, u.String(), buf)
 
 	if err != nil {
 		return nil, err
