@@ -9,8 +9,8 @@ package client
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"testing"
 )
@@ -102,11 +102,15 @@ func TestTransactionsService_Create(t *testing.T) {
 	client, mux, _, teardown := setupTest()
 	defer teardown()
 
-	var requestBody *CreateTransactionRequest
+	var requestBody string
 
 	mux.HandleFunc("/transactions", func(writer http.ResponseWriter, request *http.Request) {
 		testMethod(t, request, "POST")
-		testGeneralError(t, "Transactions.Create request body", json.NewDecoder(request.Body).Decode(&requestBody))
+
+		raw, err := io.ReadAll(request.Body)
+		testGeneralError(t, "Transactions.Create request body", err)
+		requestBody = string(raw)
+
 		fmt.Fprint(writer,
 			`{
 			  "data": {
@@ -123,31 +127,32 @@ func TestTransactionsService_Create(t *testing.T) {
 			}`)
 	})
 
+	// Shaped like a signed go-crypto transaction, which should be sent to the node unchanged
+	type signedTransaction struct {
+		Amount      uint64 `json:"amount"`
+		Fee         uint64 `json:"fee"`
+		Nonce       uint64 `json:"nonce,string"`
+		RecipientId string `json:"recipientId"`
+		Type        uint16 `json:"type"`
+		TypeGroup   uint32 `json:"typeGroup"`
+	}
+
 	body := &CreateTransactionRequest{
-		Transactions: []Transaction{{
-			Id:              "dummy",
-			BlockId:         "dummy",
-			Type:            0,
-			TypeGroup:       1,
-			Amount:          10000000,
-			Fee:             10000000,
-			Sender:          "dummy",
-			SenderPublicKey: "dummy",
-			Recipient:       "dummy",
-			Signature:       "dummy",
-			VendorField:     "dummy",
-			Confirmations:   10,
-			Timestamp: Timestamp{
-				Epoch: 40505460,
-				Unix:  1530606660,
-				Human: "2018-07-03T08:31:00Z",
+		Transactions: []interface{}{
+			&signedTransaction{
+				Amount:      200000000,
+				Fee:         10,
+				Nonce:       6,
+				RecipientId: "DPXaJv1GcVpZPvxw5T4fXebqTVhFpfqyrC",
+				Type:        0,
+				TypeGroup:   1,
 			},
-			Nonce: 1,
-		}},
+			map[string]interface{}{"id": "dummy"},
+		},
 	}
 	responseStruct, response, err := client.Transactions.Create(context.Background(), body)
 	testGeneralError(t, "Transactions.Create", err)
-	testResponseStruct(t, "Transactions.Create request body", requestBody, body)
+	testResponseStruct(t, "Transactions.Create request body", requestBody, `{"transactions":[{"amount":200000000,"fee":10,"nonce":"6","recipientId":"DPXaJv1GcVpZPvxw5T4fXebqTVhFpfqyrC","type":0,"typeGroup":1},{"id":"dummy"}]}`)
 	testResponseUrl(t, "Transactions.Create", response, "/api/transactions")
 	testResponseStruct(t, "Transactions.Create", responseStruct, &GetCreateTransaction{
 		Data: CreateTransaction{
